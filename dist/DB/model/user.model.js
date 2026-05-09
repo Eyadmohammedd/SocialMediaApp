@@ -23,6 +23,12 @@ const userSchema = new mongoose_1.Schema({
         enum: Object.values(Enums_1.GenderEnum),
         default: Enums_1.GenderEnum.MALE,
     },
+    friends: [
+        {
+            type: mongoose_1.Schema.Types.ObjectId,
+            ref: "User",
+        },
+    ],
     role: {
         type: String,
         enum: Object.values(Enums_1.RoleEnum),

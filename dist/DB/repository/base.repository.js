@@ -37,9 +37,29 @@ class DatabaseRepository {
     async countDocuments({ filter, options, }) {
         return await this.model.countDocuments(filter, options).exec();
     }
-    async updateOne({ filter, update, options, }) {
+    async updateOne({ filter, update, options = { new: true }, populate = [], }) {
+        if (Array.isArray(update)) {
+            update.push({
+                $set: {
+                    __v: {
+                        $add: ["$__v", 1],
+                    },
+                },
+            });
+            return (await this.model
+                .findOneAndUpdate(filter, update, {
+                ...options,
+                updatePipeline: true,
+            })
+                .populate(populate)
+                .exec());
+        }
         return (await this.model
-            .findOneAndUpdate(filter, update, { new: true, ...options })
+            .findOneAndUpdate(filter, update, {
+            ...options,
+            $inc: { __v: 1 },
+        })
+            .populate(populate)
             .exec());
     }
     async updateMany({ filter, update, options, }) {

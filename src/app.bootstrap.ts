@@ -1,3 +1,4 @@
+import { createHandler } from "graphql-http/lib/use/express";
 import express from "express";
 import { Express, Request, Response, NextFunction } from "express";
 import {
@@ -7,8 +8,9 @@ import {
   commentRouter,
   storyRouter,
   notificationRouter,
+  schema,
 } from "./modules";
-import { globalErrorHandler } from "./middleware";
+import { authentication, globalErrorHandler } from "./middleware";
 import { port } from "./config/config";
 import connectDB from "./DB/connction.db";
 import { redisService } from "./common/services";
@@ -18,6 +20,43 @@ const bootstrap = async (): Promise<void> => {
   const app: Express = express();
 
   app.use(express.json(), cors());
+
+  app.all(
+    "/graphql",authentication(),
+    createHandler({
+      schema:schema,context:(req)=>({user:req.raw.user,decoded:req.raw.decoded})
+    }),
+    );
+
+  // const RootQueryType = new GraphQLObjectType({
+  //   name: "RootQuerySchema",
+
+  //   fields: {
+  //     SayHi: {
+  //       type: GraphQLString,
+
+  //       resolve() {
+  //         return "Hi there! Welcome to our API.";
+  //       },
+  //     },
+  //   },
+  // });
+
+  // app.all(
+  //   "/graphql",
+  //   createHandler({
+  //     schema: new GraphQLSchema({
+  //       query: RootQueryType,
+  //     }),
+  //   }),
+  // );
+
+  //  app.get("/sayHi", (req: Request, res: Response, next: NextFunction) => {
+  //   return successResponse({
+  //     res,
+  //     message: "Hi there! Welcome to our API."
+  //   });
+  // });
 
   //   Application-Routing
   app.use("/auth", authRouter);

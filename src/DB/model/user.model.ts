@@ -30,6 +30,12 @@ const userSchema = new Schema<IUser>(
       enum: Object.values(GenderEnum),
       default: GenderEnum.MALE,
     },
+    friends: [
+  {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+  },
+],
     role: {
       type: String,
       enum: Object.values(RoleEnum),
@@ -46,6 +52,7 @@ const userSchema = new Schema<IUser>(
     confirmEmail: { type: Date },
 
     deletedAt: { type: Date, default: null },
+    
   },
   {
     timestamps: true,

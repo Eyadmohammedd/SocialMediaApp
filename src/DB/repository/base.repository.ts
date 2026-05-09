@@ -133,14 +133,38 @@ export abstract class DatabaseRepository<TRawDoc> {
   async updateOne({
     filter,
     update,
-    options,
+    options = { new: true },
+    populate = [],
   }: {
     filter: Partial<TRawDoc> | Record<string, unknown>;
     update: UpdateQuery<TRawDoc>;
     options?: any;
+    populate?: string[];
   }): Promise<TRawDoc | null> {
+    if (Array.isArray(update)) {
+      update.push({
+        $set: {
+          __v: {
+            $add: ["$__v", 1],
+          },
+        },
+      });
+
+      return (await this.model
+        .findOneAndUpdate(filter, update, {
+          ...options,
+          updatePipeline: true,
+        })
+        .populate(populate)
+        .exec()) as any;
+    }
+
     return (await this.model
-      .findOneAndUpdate(filter, update, { new: true, ...options })
+      .findOneAndUpdate(filter, update, {
+        ...options,
+        $inc: { __v: 1 },
+      })
+      .populate(populate)
       .exec()) as any;
   }
 

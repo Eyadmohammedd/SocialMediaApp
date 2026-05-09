@@ -20,3 +20,4 @@ __exportStar(require("./post"), exports);
 __exportStar(require("./comment"), exports);
 __exportStar(require("./story"), exports);
 __exportStar(require("./notification"), exports);
+__exportStar(require("./graphql"), exports);
